@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 
 module Data_Memory #(
-    parameter DIR = 12 // Tamaño en bytes (2^DIR bytes)
+    parameter DIR = 3 // Tamaño en bytes (2^DIR bytes)
 )(
     input         clk,
     input  [31:0] A,        // Dirección de byte (viene de la ALU)

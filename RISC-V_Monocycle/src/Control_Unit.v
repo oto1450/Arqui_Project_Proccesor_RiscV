@@ -9,8 +9,9 @@ module Control_Unit(
     output PCSrc,
     output [1:0] ResultSrc,
     output MemWrite,
-    output ALUSrc,
-    output [1:0] ImmSrc,
+    output ALUSrcA,
+    output ALUSrcB,
+    output [2:0] ImmSrc,
     output RegWrite,
     output [3:0] ALUControl,
     output [1:0] LoadSize,
@@ -20,6 +21,7 @@ module Control_Unit(
     
     // Señales internas para conectar la salida del MainDecoder
     wire Branch;
+    wire Jump;
     wire [1:0] ALUOp;
 
     // Instanciación completa del MainDecoder
@@ -29,7 +31,8 @@ module Control_Unit(
         .funct7(funct7),
         .RegWrite(RegWrite),
         .ImmSrc(ImmSrc),
-        .ALUSrc(ALUSrc),
+        .ALUSrcA(ALUSrcA),
+        .ALUSrcB(ALUSrcB),
         .MemWrite(MemWrite),
         .ResultSrc(ResultSrc),
         .ALUOp(ALUOp),
@@ -39,7 +42,7 @@ module Control_Unit(
         .LoadUnsigned(LoadUnsigned),
         .SaveSize(SaveSize)
     );
-
+    
     // Lógica para el control del PCSrc
     assign PCSrc = (Branch & Zero) | Jump;
 

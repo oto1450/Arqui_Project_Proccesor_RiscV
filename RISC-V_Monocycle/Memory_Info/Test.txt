@@ -33,30 +33,36 @@ shift_test:
 0x5C        addi s0, zero, 99           0x06300413   No se ejecuta (saltada)
 
 branch_test:
-0x60        bge  t0, t1, load_test      0x0062D463   Salta a load_test (19 >= 3, PC = 0x68)
+0x60        bge  t0, t1, lui_test       0x0062D263   Salta a lui_test (19 >= 3, PC = 0x64)
 
-0x64        addi s1, zero, 99           0x06300493   No se ejecuta (saltada)
+lui_test:
+0x64        lui  s9, 0x12345            0x12345CB7   s9 = 0x12345000 (bits 11:0 en cero)
+0x68        lui  s10, 0x80000           0x80000D37   s10 = 0x80000000 (bit 31 = 1)
+
+auipc_test:
+0x6C        auipc s11, 0x00001          0x00001D97   s11 = 0x0000106C (0x6C + 0x1000)
+0x70        auipc a0, 0x00010           0x00010517   a0  = 0x00010070 (0x70 + 0x10000)
 
 load_test:
-0x68        addi t2, zero, -2000        0x83000393   t2 = 0xFFFFF830 (-2000 en comp. a 2)
-0x6C        sw   t2, 0(zero)            0x00702023   Mem32[0x00] = 0xFFFFF830
-0x70        sb   t0, 4(zero)            0x00500223   Mem8[0x04] = 0x13 (Mem32[0x04] = 0x00000013)
-0x74        sh   t1, 8(zero)            0x00601423   Mem16[0x08] = 0x0003 (Mem32[0x08] = 0x00000003)
+0x74        addi t2, zero, -2000        0x83000393   t2 = 0xFFFFF830 (-2000 en comp. a 2)
+0x78        sw   t2, 0(zero)            0x00702023   Mem32[0x00] = 0xFFFFF830
+0x7C        sb   t0, 4(zero)            0x00500223   Mem8[0x04] = 0x13 (Mem32[0x04] = 0x00000013)
+0x80        sh   t1, 8(zero)            0x00601423   Mem16[0x08] = 0x0003 (Mem32[0x08] = 0x00000003)
 
-0x78        lw   s2, 0(zero)            0x00002903   s2 = 0xFFFFF830 (palabra completa)
-0x7C        lb   s3, 1(zero)            0x00100983   s3 = 0xFFFFFFF8 (byte 1 = 0xF8, sext)
-0x80        lbu  s4, 2(zero)            0x00204A03   s4 = 0x000000FF (byte 2 = 0xFF, zext)
-0x84        lh   s5, 0(zero)            0x00001A83   s5 = 0xFFFFF830 (halfword 0 = 0xF830, sext)
-0x88        lhu  s6, 2(zero)            0x00205B03   s6 = 0x0000FFFF (halfword 2 = 0xFFFF, zext)
+0x84        lw   s2, 0(zero)            0x00002903   s2 = 0xFFFFF830 (palabra completa)
+0x88        lb   s3, 1(zero)            0x00100983   s3 = 0xFFFFFFF8 (byte 1 = 0xF8, sext)
+0x8C        lbu  s4, 2(zero)            0x00204A03   s4 = 0x000000FF (byte 2 = 0xFF, zext)
+0x90        lh   s5, 0(zero)            0x00001A83   s5 = 0xFFFFF830 (halfword 0 = 0xF830, sext)
+0x94        lhu  s6, 2(zero)            0x00205B03   s6 = 0x0000FFFF (halfword 2 = 0xFFFF, zext)
 
-0x8C        jal  ra, jal_target         0x008000EF   ra = 0x90, salta a jal_target (PC = 0x94)
+0x98        jal  ra, jal_target         0x008000EF   ra = 0x9C, salta a jal_target (PC = 0xA0)
 
-0x90        addi s7, zero, 77           0x04D00B93   No se ejecuta (saltada)
+0x9C        addi s7, zero, 77           0x04D00B93   No se ejecuta (saltada)
 
 jal_target:
-0x94        j    done                   0x0080006F   Salta a done (PC = 0x9C)
+0xA0        j    done                   0x0080006F   Salta a done (PC = 0xA8)
 
-0x98        addi s8, zero, 88           0x05800C13   No se ejecuta (saltada)
+0xA4        addi s8, zero, 88           0x05800C13   No se ejecuta (saltada)
 
 done:
-0x9C        jal  zero, done             0x0000006F   Bucle infinito en 0x9C (PC = 0x9C)
+0xA8        jal  zero, done             0x0000006F   Bucle infinito en 0xA8 (PC = 0xA8)

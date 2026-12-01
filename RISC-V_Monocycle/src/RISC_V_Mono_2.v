@@ -10,23 +10,23 @@ module RISC_V_Mono_2(
     wire PCSrc;
     wire [1:0] ResultSrc;
     wire MemWrite;
-    wire ALUSrc;
-    wire [1:0] ImmSrc;
+    wire ALUSrcA;
+    wire ALUSrcB;
+    wire [2:0] ImmSrc;
     wire RegWrite;
     wire [3:0] ALUControl;
     wire [1:0] LoadSize;
     wire LoadUnsigned;
     wire [1:0] SaveSize;
+    wire [31:0] Inst;
 
-    wire [31:0] Inst_int;
     wire Zero;             // Bandera Zero de la ALU
 
     // Conectamos los cables internos a las salidas del top
-    assign Inst = Inst_int;
-    assign op       = Inst_int[6:0];
+    assign op       = Inst[6:0];
     
-    wire [2:0] funct3 = Inst_int[14:12];
-    wire [6:0] funct7       = Inst_int[31:25];
+    wire [2:0] funct3 = Inst[14:12];
+    wire [6:0] funct7 = Inst[31:25];
 
     Control_Unit control_unit_inst (
         .Zero(Zero),
@@ -36,7 +36,8 @@ module RISC_V_Mono_2(
         .PCSrc(PCSrc),
         .ResultSrc(ResultSrc),
         .MemWrite(MemWrite),
-        .ALUSrc(ALUSrc),
+        .ALUSrcA(ALUSrcA),
+        .ALUSrcB(ALUSrcB),
         .ImmSrc(ImmSrc),
         .RegWrite(RegWrite),
         .ALUControl(ALUControl),
@@ -52,13 +53,14 @@ module RISC_V_Mono_2(
         .ResultSrc(ResultSrc),
         .MemWrite(MemWrite),
         .ALUControl(ALUControl),
-        .ALUSrc(ALUSrc),
+        .ALUSrcA(ALUSrcA),
+        .ALUSrcB(ALUSrcB),
         .ImmSrc(ImmSrc),
         .RegWrite(RegWrite),
         .LoadSize(LoadSize),
         .LoadUnsigned(LoadUnsigned),
         .SaveSize(SaveSize),
-        .Inst(Inst_int),
+        .Inst(Inst),
         .Zero(Zero),
         .ALUResult(ALUResult)
     );

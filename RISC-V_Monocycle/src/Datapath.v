@@ -7,8 +7,9 @@ module Datapath(
     input [1:0] ResultSrc,
     input MemWrite,
     input [3:0] ALUControl,
-    input ALUSrc,
-    input [1:0] ImmSrc,
+    input ALUSrcA,
+    input ALUSrcB,
+    input [2:0] ImmSrc,
     input RegWrite,
     input [1:0] LoadSize,
     input LoadUnsigned,
@@ -31,11 +32,12 @@ wire [31:0] RD1;
 wire [31:0] RD2;
 wire [31:0] PC;
 wire [31:0] WD;
+wire [31:0] SrcA;
 
 wire [3:0]  ByteMask;
 
 // Memoria de instrucciones
-Memoria2 #(.N(10)) InsMem (
+Memoria2 #(.N(8)) InsMem (
     .dir(PC),
     .data_out(Inst)
 );
@@ -59,17 +61,25 @@ Extend Extend (
     .Imm(ImmExt)
 );
 
-// Multiplexor de entrada ALU
-MUX32 MUXALU (
+// Multiplexor de entrada A o RD1 ALU
+MUX32 MUXALUA (
+    .A(RD1),
+    .B(PC),
+    .sel(ALUSrcA),
+    .C(SrcA)
+);
+
+// Multiplexor de entrada B o RD2 ALU
+MUX32 MUXALUB (
     .A(RD2),
     .B(ImmExt),
-    .sel(ALUSrc),
+    .sel(ALUSrcB),
     .C(SrcB)
 );
 
 // ALU
 ALU ALU (
-    .A(RD1),
+    .A(SrcA),
     .B(SrcB),
     .ALUcontrol(ALUControl),
     .C(ALUResult),
