@@ -142,97 +142,115 @@ F3
 30
 06
 
-// 0x60: bge t0, t1, load_test    (0x0062D463)
+// 0x60: bge t0, t1, lui_test   (0x0062D263)
 63
-D4
+D2
 62
 00
 
-// 0x64: addi s1, zero, 99  (0x06300493)
-93
-04
-30
-06
+// 0x64: lui s9, 0x12345    (0x12345CB7)
+B7
+5C
+34
+12
 
-// 0x68: addi t2, zero, -2000 (0x83000393)
+// 0x68: lui s10, 0x80000   (0x80000D37)
+37
+0D
+00
+80
+
+// 0x6C: auipc s11, 0x00001 (0x00001D97)
+97
+1D
+00
+00
+
+// 0x70: auipc a0, 0x00010  (0x00010517)
+17
+05
+01
+00
+
+// 0x74: addi t2, zero, -2000 (0x83000393)
 93
 03
 00
 83
 
-// 0x6C: sw t2, 0(zero)     (0x00702023)
+// 0x78: sw t2, 0(zero)     (0x00702023)
 23
 20
 70
 00
 
-// 0x70: sb t0, 4(zero)     (0x00500223)
+// 0x7C: sb t0, 4(zero)     (0x00500223)
 23
 02
 50
 00
 
-// 0x74: sh t1, 8(zero)     (0x00601423)
+// 0x80: sh t1, 8(zero)     (0x00601423)
 23
 14
 60
 00
 
-// 0x78: lw s2, 0(zero)     (0x00002903)
+// 0x84: lw s2, 0(zero)     (0x00002903)
 03
 29
 00
 00
 
-// 0x7C: lb s3, 1(zero)     (0x00100983)
+// 0x88: lb s3, 1(zero)     (0x00100983)
 83
 09
 10
 00
 
-// 0x80: lbu s4, 2(zero)    (0x00204A03)
+// 0x8C: lbu s4, 2(zero)    (0x00204A03)
 03
 4A
 20
 00
 
-// 0x84: lh s5, 0(zero)     (0x00001A83)
+// 0x90: lh s5, 0(zero)     (0x00001A83)
 83
 1A
 00
 00
 
-// 0x88: lhu s6, 2(zero)    (0x00205B03)
+// 0x94: lhu s6, 2(zero)    (0x00205B03)
 03
 5B
 20
 00
 
-// 0x8C: jal ra, jal_target (0x008000EF)
+// 0x98: jal ra, jal_target (0x008000EF)
 EF
 00
 80
 00
 
-// 0x90: addi s7, zero, 77  (0x04D00B93)
+// 0x9C: addi s7, zero, 77  (0x04D00B93)
 93
 0B
 D0
 04
 
-// 0x94: j done             (0x0080006F)
+// 0xA0: j done             (0x0080006F)
 6F
 00
 80
 00
 
-// 0x98: addi s8, zero, 88  (0x05800C13)
+// 0xA4: addi s8, zero, 88  (0x05800C13)
 13
 0C
 80
 05
 
-// 0x9C: jal zero, done     (0x0000006F)
+// 0xA8: jal zero, done     (0x0000006F)
 6F
 00
 00
