@@ -14,9 +14,14 @@ module Datapath(
     input [1:0] LoadSize,
     input LoadUnsigned,
     input [1:0] SaveSize,
+    input sw0,
+    input sw1,
+    
     output [31:0] Inst,
     output Zero,
-    output [31:0] ALUResult
+    output [31:0] ALUResult,
+    output Led0,
+    output Led1
 );
 
 // Declaracion de cables internos
@@ -37,7 +42,7 @@ wire [31:0] SrcA;
 wire [3:0]  ByteMask;
 
 // Memoria de instrucciones
-Memoria2 #(.N(8)) InsMem (
+Inst_Memory #(.N(8)) InsMem (
     .dir(PC),
     .data_out(Inst)
 );
@@ -94,12 +99,17 @@ SaveUnit SU (
     .ByteMask (ByteMask)
 );
 
-Data_Memory #(.DIR(4)) Data (
+Data_Memory Data (
     .clk      (clk),
+    .reset    (reset),
     .A        (ALUResult),
     .WD       (WD),
     .ByteMask (ByteMask),
     .WE       (MemWrite),
+    .sw0      (sw0),
+    .sw1      (sw1),
+    .Led0     (Led0),
+    .Led1     (Led1),
     .RD       (ReadData)
 );
 

@@ -23,7 +23,7 @@ end
             13'b01_001_1_???????: ALUControl = 4'b0010; // BNE
             13'b01_100_1_???????: ALUControl = 4'b0011; // BLT
             13'b01_110_1_???????: ALUControl = 4'b0100; // BLTU
-            13'b01_111_1_???????: ALUControl = 4'b0100; // BGEU 
+            13'b01_111_1_???????: ALUControl = 4'b0101; // BGEU 
 
             // I-type immediate ALU, shifts, and comparisons (ALUOp = 2'b10, op5 = 0)
             13'b10_000_0_???????: ALUControl = 4'b0000; // ADDI
@@ -47,6 +47,9 @@ end
             13'b10_101_1_0100000: ALUControl = 4'b1001; // SRA
             13'b10_110_1_0000000: ALUControl = 4'b0011; // OR
             13'b10_111_1_0000000: ALUControl = 4'b0010; // AND
+            
+            //U-type ALU, LUI and AUIPC
+            13'b11_???_?_???????: ALUControl = 4'b1010; // LUI
 
             default:              ALUControl = 4'b0000; // Default to ADD/safe state
         endcase

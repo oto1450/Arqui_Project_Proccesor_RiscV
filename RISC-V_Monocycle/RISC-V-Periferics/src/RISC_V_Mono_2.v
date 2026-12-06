@@ -3,10 +3,17 @@
 module RISC_V_Mono_2(
     input clk,
     input reset,
-    output [31:0] ALUResult,
-    output [6:0] op
+    input sw0,
+    input sw1,
+    
+    //output [31:0] ALUResult,
+    //output [6:0] op,
+    output Led0,
+    output Led1
 );
 
+    wire [31:0] ALUResult;
+    wire [6:0] op;
     wire PCSrc;
     wire [1:0] ResultSrc;
     wire MemWrite;
@@ -60,9 +67,14 @@ module RISC_V_Mono_2(
         .LoadSize(LoadSize),
         .LoadUnsigned(LoadUnsigned),
         .SaveSize(SaveSize),
+        .sw0(sw0),
+        .sw1(sw1),
+        
         .Inst(Inst),
         .Zero(Zero),
-        .ALUResult(ALUResult)
+        .ALUResult(ALUResult),
+        .Led0(Led0),
+        .Led1(Led1)
     );
 
 endmodule

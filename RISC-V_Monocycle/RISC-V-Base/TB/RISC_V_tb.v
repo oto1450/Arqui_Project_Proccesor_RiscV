@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-module RISC_V_Mono_2_tb;
+module RISC_V_tb;
 
     reg clk;
     reg reset;
@@ -9,7 +9,7 @@ module RISC_V_Mono_2_tb;
     wire [6:0]  op;
 
     // Instancia del diseño bajo prueba (top)
-    RISC_V_Mono_2 uut (
+    RISC_V uut (
         .clk       (clk),
         .reset     (reset),
         .ALUResult (ALUResult),

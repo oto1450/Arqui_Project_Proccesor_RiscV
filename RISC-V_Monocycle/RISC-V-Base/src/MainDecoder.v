@@ -166,10 +166,11 @@ always @(*) begin
         7'd55: begin
             RegWrite  = 1'b1;
             ImmSrc    = 3'b100;
+            ALUSrcA   = 1'b0;
             ALUSrcB   = 1'b1;
             MemWrite  = 1'b0;
             ResultSrc = 2'b00;
-            ALUOp     = 2'b00;
+            ALUOp     = 2'b11;
             Branch    = 1'b0;
             Jump      = 1'b0;
         end

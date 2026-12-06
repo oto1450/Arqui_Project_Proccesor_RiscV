@@ -48,6 +48,7 @@ end
             4'b0111: C = A << shamt;                // SLL / SLLI
             4'b1000: C = A >> shamt;                // SRL / SRLI
             4'b1001: C = $signed(A) >>> shamt;      // SRA / SRAI
+            4'b1010: C = {B[31:12], 12'b0};         // LUI
             default: C = 32'h00000000;
         endcase
 
