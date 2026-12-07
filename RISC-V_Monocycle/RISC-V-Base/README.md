@@ -1,180 +1,190 @@
-# RISC-V Monocycle Processor
+# RISC-V Base
 
-A 32-bit single-cycle RISC-V processor implementation developed in **Verilog HDL**, based on the **RV32I Instruction Set Architecture (ISA)** and evolving toward an embedded-system base with ISA extensions and cache memory.
+A 32-bit single-cycle **RV32I** processor written in **Verilog HDL**. It is the first core of the *RISC-V Monocycle* family: a clean baseline (datapath, control unit, register file, load/store units) on top of which later variants add peripherals, ISA extensions and cache memory.
 
-This project explores the design and implementation of a single-cycle processor—including its datapath, control unit, register file, arithmetic and logic operations, and memory interfaces—and serves as the foundation for adding standard RISC-V extensions and cache hierarchy support.
+---
 
-## Overview
+## Features
 
-The processor follows a **single-cycle microarchitecture**, executing each supported instruction within a single clock cycle.
+- Single-cycle microarchitecture: every instruction completes in one clock cycle
+- RV32I base integer ISA, except `ECALL` and `EBREAK` (they need a trap/debug mechanism)
+- 32 x 32-bit register file (`x0` hardwired to zero), two asynchronous read ports, one synchronous write port
+- Byte, halfword and word accesses (`lb`, `lbu`, `lh`, `lhu`, `lw`, `sb`, `sh`, `sw`) through dedicated `LoadUnit` and `SaveUnit` modules
+- Unit testbenches (ALU, immediate generator) and a top-level testbench
+- Test programs in assembly and machine code, including a multiple-of-9 program
 
-Its design is organized around two main blocks:
+---
 
-* **Control Unit:** Decodes instructions and generates control signals (`PCSrc`, `ResultSrc`, `MemWrite`, `ALUSrcA`, `ALUSrcB`, `ImmSrc`, `RegWrite`, `ALUControl`, `LoadSize`, `LoadUnsigned`, `SaveSize`).
-* **Datapath:** Executes arithmetic, logical, branch/jump, and load/store operations while updating the Program Counter (`PC`) across a 32-bit datapath and a 32 x 32-bit register file.
+## Processor Family
 
-The current implementation covers the **RV32I base integer instruction set** (excluding `ECALL` and `EBREAK`, which transfer control to an execution/trap environment or debugger and require trap/debug handling) and has been exercised with a synthetic `.mem` instruction stream generated to validate instruction decoding and execution paths, alongside a multiple-of-9 test program.
+| Core | Description | Status |
+|------|-------------|--------|
+| **RISC-V-Base** (this folder) | RV32I single-cycle core | Stable |
+| **RISC-V-Periferics** | Base core + memory-mapped I/O (switches and LEDs) on Basys 3 | See its own README |
+| Extensions / cache | `M`, `C`, `Zicsr`, cache hierarchy | Planned |
+
+---
 
 ## Architecture
 
-The processor implements a conventional single-cycle datapath with five conceptual execution stages occurring within one clock cycle:
+Control and datapath are separated. The control unit decodes each instruction and drives the datapath, which executes all five conceptual stages within one clock cycle.
 
 ```text
-Instruction Fetch
-       |
-       v
-Instruction Decode
-       |
-       v
-     Execute
-       |
-       v
- Memory Access
-       |
-       v
-   Write Back
-
+Instruction Fetch -> Decode -> Execute -> Memory Access -> Write Back
 ```
 
-### Main Components
+### Components
 
-* **Program Counter (PC):** Holds the current instruction address and computes the next `PC` (`PC + 4` or branch/jump target).
-* **Instruction Memory (`Memoria2`):** Stores program instructions and supplies the word addressed by `PC`.
-* **Control Unit (`Control_Unit`, `MainDecoder`, `ALU_Decoder`):** Decodes `opcode`, `funct3`, and `funct7` fields to drive datapath multiplexers, ALU operations, and memory access widths.
-* **Register File (`Register_File`):** 32 registers of 32 bits (`x0` hardwired to zero), two asynchronous read ports, and one synchronous write port.
-* **Immediate Generator (`Extend`):** Extracts and sign-extends immediate fields across RV32I instruction formats.
-* **Arithmetic Logic Unit (`ALU`):** Executes arithmetic, logical, shift, and comparison operations.
-* **Data Memory (`Data_Memory`):** Handles byte, halfword, and word loads (signed/unsigned) and stores.
-* **Multiplexers and Adders (`MUX32`, `MUX4_32`, `SUM4`, `SUMA`, `FFD32`):** Manage operand routing, address calculation, and state registers.
+| Module | File | Role |
+|--------|------|------|
+| Top level | `RISC_V.v` | Connects `Control_Unit` and `Datapath` |
+| Control unit | `Control_Unit.v`, `MainDecoder.v`, `ALU_Decoder.v` | Decodes `opcode`, `funct3`, `funct7` |
+| Datapath | `Datapath.v` | PC logic, operand routing, write-back |
+| Register file | `Register_File.v` | 32 x 32-bit registers |
+| Immediate generator | `Extend.v` | Extracts and sign-extends immediates for all formats |
+| ALU | `ALU.v` | Arithmetic, logic, shifts, comparisons |
+| Instruction memory | `InstMem.v` | Supplies the instruction addressed by `PC` |
+| Data memory | `Data_Memory.v` | Data storage |
+| Load / store units | `LoadUnit.v`, `SaveUnit.v` | Size selection, sign/zero extension, byte lanes |
+| Cache | `Cache_Memory.v` | Work in progress (see Roadmap) |
+| Support blocks | `MUX32.v`, `MUX4_32.v`, `SUM4.v`, `SUMA.v`, `FFD32.v` | Muxes, adders, PC register |
+
+### Control signals
+
+`PCSrc`, `ResultSrc`, `MemWrite`, `ALUSrcA`, `ALUSrcB`, `ImmSrc`, `RegWrite`, `ALUControl`, `LoadSize`, `LoadUnsigned`, `SaveSize`
+
+---
 
 ## Supported Instructions
 
 | Category | Instructions |
-| --- | --- |
+|----------|--------------|
 | Arithmetic (R / I) | `ADD`, `SUB`, `ADDI` |
 | Shifts (R / I) | `SLL`, `SRL`, `SRA`, `SLLI`, `SRLI`, `SRAI` |
 | Logical (R / I) | `AND`, `OR`, `XOR`, `ANDI`, `ORI`, `XORI` |
 | Comparisons | `SLT`, `SLTU`, `SLTI`, `SLTIU` |
-| Upper Immediates | `LUI`, `AUIPC` |
+| Upper immediates | `LUI`, `AUIPC` |
 | Branches | `BEQ`, `BNE`, `BLT`, `BGE`, `BLTU`, `BGEU` |
 | Jumps | `JAL`, `JALR` |
-| Memory Access | `LB`, `LH`, `LW`, `LBU`, `LHU`, `SB`, `SH`, `SW` |
-| System / Environment (Planned) | `ECALL`, `EBREAK` (pending trap/debug mechanism) |
+| Memory access | `LB`, `LH`, `LW`, `LBU`, `LHU`, `SB`, `SH`, `SW` |
+| System (planned) | `ECALL`, `EBREAK` (pending trap/debug mechanism) |
+
+---
 
 ## Repository Structure
 
 ```text
-RISC-V_Monocycle/
-│
-├── Memory_Info/
-│   ├── Div9_LM.txt
-│   ├── programa2.mem
-│   ├── Test.txt
-│   └── test.mem
-│
+RISC-V-Base/
+├── Program/
+│   ├── Div9_LM.txt       # Multiple-of-9 program (assembly)
+│   ├── Div9_LM.mem       # Multiple-of-9 program (memory image)
+│   ├── Test.txt          # ISA test (assembly + expected results)
+│   └── test.mem          # ISA test (memory image)
 ├── src/
-│   ├── ALU.v
-│   ├── ALU_Decoder.v
+│   ├── RISC_V.v          # Top level
 │   ├── Control_Unit.v
-│   ├── Data_Memory.v
-│   ├── Datapath.v
-│   ├── Extend.v
-│   ├── FFD32.v
 │   ├── MainDecoder.v
-│   ├── Memoria2.v
+│   ├── ALU_Decoder.v
+│   ├── Datapath.v
+│   ├── ALU.v
+│   ├── Register_File.v
+│   ├── Extend.v
+│   ├── InstMem.v
+│   ├── Data_Memory.v
+│   ├── Cache_Memory.v    # WIP
+│   ├── LoadUnit.v
+│   ├── SaveUnit.v
 │   ├── MUX32.v
 │   ├── MUX4_32.v
-│   ├── Register_File.v
+│   ├── FFD32.v
 │   ├── SUM4.v
 │   └── SUMA.v
-│
 ├── TB/
-│   ├── ALU_tb.v
-│   ├── Extend_tb.v
-│   └── RISC_V_Single_tb.v
-│
-├── RISC_V_Single.v
-├── RISC_V_Single_XDC.xdc
+│   ├── ALU_tb.v          # ALU unit test
+│   ├── Extend_tb.v       # Immediate generator unit test
+│   └── RISC_V_tb.v       # Top-level test
+├── RISC_V.xdc            # Constraints for Arty Z7-20
 └── README.md
-
 ```
 
-### Directory Description
+---
 
-* **`src/`**: Verilog RTL modules implementing the datapath, control unit, register file, and memories.
-* **`TB/`**: Simulation testbenches for individual units and top-level processor verification.
-* **`Memory_Info/`**: Memory initialization `.mem` files and reference notes for test programs.
-* **`RISC_V_Single.v`**: Top-level processor module connecting `Control_Unit` and `Datapath`.
-* **`RISC_V_Single_XDC.xdc`**: Pin and timing constraints for FPGA implementation in Vivado.
-* **`README.md`**: Project documentation and roadmap.
+## Programs
 
-## Functional Verification
-
-Verification covers both targeted functional tests and synthetic instruction sequences:
-
-* **Synthetic `.mem` instruction stream:** Generated to exercise the implemented RV32I instruction encodings, control decode paths, and datapath routing.
-* **Multiple-of-9 program (`Div9_LM.txt` / `programa2.mem`):** Repeatedly subtracts `9` from an input integer until reaching zero or a negative value, writing the result to `a0` (`x10`):
+| Program | Files | Purpose |
+|---------|-------|---------|
+| ISA test | `Program/Test.txt`, `Program/test.mem` | Exercises RV32I instructions. Each line lists the expected result, so you can compare against the register file and memory in simulation. |
+| Multiple of 9 | `Program/Div9_LM.txt`, `Program/Div9_LM.mem` | Repeatedly subtracts `9` from an input integer until it reaches zero or a negative value, and writes the result to `a0` (`x10`). |
 
 | Condition | `a0` (`x10`) |
-| --- | --- |
+|-----------|--------------|
 | Input is a multiple of 9 | `1` |
 | Input is not a multiple of 9 | `0` |
 
-## Simulation and Verification
+### `.mem` format
 
-The design can be simulated in **AMD/Xilinx Vivado**:
+One byte per line, **little-endian** (least significant byte first), with `//` comments:
 
-1. Open Vivado and create or open the RTL project.
-2. Select the target FPGA device or board.
-3. Set `RISC_V_Single.v` as the top-level module.
-4. Add all Verilog files from `src/` and testbenches from `TB/`.
-5. Ensure `.mem` files from `Memory_Info/` are accessible to the simulation working directory (`$readmemh` / `$readmemb`).
-6. Run behavioral simulation using `RISC_V_Single_tb.v`, `ALU_tb.v`, or `Extend_tb.v`.
+```
+// 0x00: lui s1, 0x20000    (0x200004B7)
+B7
+04
+00
+20
+```
+
+---
+
+## Simulation
+
+1. Create or open a Vivado RTL project.
+2. Select the target device or board.
+3. Add every file in `src/` as design sources and `TB/` as simulation sources.
+4. Set `RISC_V.v` as the top module (or the testbench you want to run as the simulation top).
+5. Make the `.mem` file visible to the simulator (`$readmemh`), either by adding it to the project or by using a path relative to the simulation working directory.
+6. Run behavioral simulation with `RISC_V_tb.v`, `ALU_tb.v` or `Extend_tb.v`.
+
+Convention for this project: write every test **in assembly**, simulate it, and check the results against the expected values before going to hardware.
+
+---
 
 ## FPGA Implementation
 
-The project includes `RISC_V_Single_XDC.xdc` for synthesis and implementation in Vivado:
+`RISC_V.xdc` contains the pin and clock constraints for the **Arty Z7-20**.
 
-1. RTL elaboration.
-2. Synthesis.
-3. Implementation (place and route).
-4. Static timing analysis.
+1. RTL elaboration
+2. Synthesis
+3. Implementation (place and route)
+4. Static timing analysis
 
-Review clock period definitions and pin assignments in `RISC_V_Single_XDC.xdc` whenever targeting a different FPGA board or clock frequency.
+> The clock constraint must match the real period of the clock that reaches the core. If you change the board or divide the clock (MMCM or divider), update the XDC. Otherwise the timing report is not reliable.
 
-## Roadmap: Extensions, Cache, and Embedded Base
+---
 
-The next phase turns this RV32I monocycle core into a reusable base for an **embedded system**:
+## Roadmap
 
-### 1. RISC-V ISA Extensions
+### 1. ISA extensions
+- [ ] **`M`**: hardware multiplication and division (`MUL`, `MULH`, `MULHSU`, `MULHU`, `DIV`, `DIVU`, `REM`, `REMU`)
+- [ ] **`C`**: 16-bit compressed instructions, with alignment/expansion before decode
+- [ ] **`Zicsr` + `ECALL`/`EBREAK`**: CSR access and trap entry/return (`mepc`, `mcause`, `mtvec`)
 
-* **`M` extension:** Hardware integer multiplication and division (`MUL`, `MULH`, `MULHSU`, `MULHU`, `DIV`, `DIVU`, `REM`, `REMU`).
-* **`C` extension (RVC):** 16-bit compressed instructions to reduce code footprint in embedded memories, with instruction alignment/expansion before decode.
-* **Control/Status & Trap support (`Zicsr` + `ECALL`/`EBREAK`):** CSR access and synchronous trap entry/return (`mepc`, `mcause`, `mtvec`) needed for firmware services and debugging.
+### 2. Cache hierarchy
+- [ ] Instruction/data cache with explicit `Tag`, `Index` and `Offset` slicing, valid and dirty bits
+- [ ] Write-through or write-back, with write-allocate / no-write-allocate and line refill
+- [ ] `stall` / `ready` handshake to pause the core on cache misses or multi-cycle operations
 
-### 2. Cache Memory Hierarchy
+### 3. Embedded system integration
+- [x] Memory-mapped peripherals: first step in `RISC-V-Periferics` (switches and LEDs)
+- [ ] UART, timers, interrupt/status registers
+- [ ] Study LUT, BRAM and `Fmax` trade-offs as features are added
 
-* **Instruction / Data cache design:** Direct-mapped or set-associative cache with explicit `Tag`, `Index`, and `Offset` bit slicing, valid bits, and dirty bits (for write-back policies).
-* **Write & refill policies:** Write-through or write-back with write-allocate/no-write-allocate and line refill logic backed by main memory or bus interfaces.
-* **Stall / ready signaling:** Handshake signals (`stall` / `ready`) so the processor can pause cleanly during cache misses or multi-cycle extension operations.
-
-### 3. Embedded System Integration
-
-* **Memory-mapped peripherals:** UART, GPIO, timers, and interrupt/status registers addressed in a unified memory map.
-* **Resource & timing trade-offs:** Comparing LUT, BRAM, and `Fmax` impact on FPGA as extensions and cache structures are added.
+---
 
 ## Technologies
 
-* **Verilog HDL**
-* **AMD/Xilinx Vivado**
-* **RISC-V ISA (`RV32I`, roadmap for `M`, `C`, `Zicsr`)**
-* **FPGA Development Boards**
-
-## Related Projects
-
-This module belongs to a multi-architecture RISC-V repository:
-
-* **RISC-V Pipeline:** Pipelined implementation with pipeline registers and hazard handling.
-* **RISC-V Pipeline PDC:** Experimental pipelined implementation without hazard handling.
+- Verilog HDL
+- AMD/Xilinx Vivado
+- RISC-V ISA (`RV32I`; roadmap for `M`, `C`, `Zicsr`)
+- FPGA development boards (Arty Z7-20)
 
 See the top-level repository `README.md` for an overview across all architectures.

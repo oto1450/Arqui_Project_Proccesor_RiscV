@@ -36,18 +36,14 @@ module Address_Decoder (
             end
 
             4'b0010: begin
-                // 0x2000_0000 - 0x2FFF_FFFF: Perifericos
-                WEM    = 1'b0;
-                WE_LED = 1'b0;
-
-                if (Address[27:1] == 27'b0 && Address[0] == 1'b0) begin
-                    // 0x2000_0000: Switches
-                    RdSel = 2'b10;
-                end else if (Address[27:1] == 27'b0 && Address[0] == 1'b1) begin
-                    // 0x2000_0001: LEDs
-                    WE_LED = MemWrite;
-                    RdSel  = 2'b11;
-                end
+                case (Address[27:2])
+                    26'd0: RdSel = 2'b10;                 // 0x2000_0000 Switches (R)
+                    26'd1: begin                          // 0x2000_0004 LEDs (W)
+                        WE_LED = MemWrite;
+                        RdSel  = 2'b11;
+                    end
+                    default: ;
+                endcase
             end
 
             default: begin

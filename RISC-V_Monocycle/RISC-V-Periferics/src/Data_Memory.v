@@ -34,7 +34,7 @@ module Data_Memory (
         .RdSel    (RdSel)
     );
 
-    Memory #(.DIR(4)) Datos (
+    Memory #(.DIR(10)) Datos (
         .clk      (clk),
         .A        (A),
         .WD       (WD),

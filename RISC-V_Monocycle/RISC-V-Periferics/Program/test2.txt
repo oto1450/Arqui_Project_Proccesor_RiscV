@@ -1,0 +1,11 @@
+Dirección   Ensamblador                 Hex          Resultado Esperado
+
+0x00        lui  s1, 0x20000            0x200004B7   s1 = 0x20000000 (base periféricos)
+
+loop:
+0x04        lw   t3, 0(s1)              0x0004AE03   t3 = {30'b0, sw1, sw0} (A = 0x2000_0000, RdSel = 10)
+0x08        addi zero, zero, 0          0x00000013   nop (espera a que el dato llegue a t3)
+0x0C        addi zero, zero, 0          0x00000013   nop
+0x10        addi zero, zero, 0          0x00000013   nop
+0x14        sw   t3, 4(s1)              0x01C4A223   Mem32[0x2000_0004] = t3 (A = 0x2000_0004, WE_LED = 1, LEDs = switches)
+0x18        jal  zero, loop             0xFEDFF06F   Salta a loop (PC = 0x04), bucle infinito
