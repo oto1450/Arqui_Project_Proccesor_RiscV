@@ -19,7 +19,7 @@ shift_test:
 0x30        slli t2, t1, 2              0x00231393   t2 = 12 (3 << 2 = 0x0000000C)
 0x34        sll  t3, t0, t1             0x00629E33   t3 = 128 (16 << 3 = 0x00000080)
 0x38        srli t4, t3, 1              0x001E5E93   t4 = 64 (128 >> 1 = 0x00000040)
-0x3C        srl  t4, t4, t1             0x006EBDB3   t4 = 8 (64 >> 3 = 0x00000008)
+0x3C        srl  t4, t4, t1             0x006EDEB3   t4 = 8 (64 >> 3 = 0x00000008)
 0x40        addi t5, zero, -16          0xFF000F13   t5 = -16 (0xFFFFFFF0)
 0x44        srai t5, t5, 2              0x402F5F13   t5 = -4 (-16 >>> 2 = 0xFFFFFFFC)
 0x48        sra  t5, t5, t1             0x406F5F33   t5 = -1 (-4 >>> 3 = 0xFFFFFFFF)

@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-module Memoria2 #(
+module InstMem #(
     parameter N = 12
 )(
     input [N-1:0] dir,

@@ -94,7 +94,7 @@ SaveUnit SU (
     .ByteMask (ByteMask)
 );
 
-Data_Memory #(.DIR(4)) Data (
+Data_Memory #(.DIR(10)) Data (
     .clk      (clk),
     .A        (ALUResult),
     .WD       (WD),

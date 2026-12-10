@@ -42,7 +42,7 @@ B3
 
 // 0x1C: xor t6, t4, t5     (0x01EEDFB3)
 B3
-DF
+CF
 EE
 01
 
@@ -88,7 +88,7 @@ A3
 1E
 00
 
-// 0x3C: srl t4, t4, t1     (0x006EDEB3)
+// 0x3C: srl t4, t4, t1     (0x006EBDB3)
 B3
 DE
 6E
