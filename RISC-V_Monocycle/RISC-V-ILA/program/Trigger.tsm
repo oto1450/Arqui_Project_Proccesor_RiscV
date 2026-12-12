@@ -1,0 +1,53 @@
+// =========================================================================
+// TSM de Verificación Secuencial para Test RV32I (0x00 -> 0xA8)
+// Sondas usadas: reset_dbg, PC[31:0], Inst[31:0], ALUResult[31:0]
+// =========================================================================
+
+state WAIT_RESET_RELEASE:
+    if (reset_dbg == 1'b0) then
+        goto CHECK_START;
+    else
+        goto WAIT_RESET_RELEASE;
+    endif
+
+state CHECK_START:
+    if (reset_dbg == 1'b1) then
+        goto WAIT_RESET_RELEASE;
+    elseif (PC == 32'h00000000 && Inst == 32'h01000293) then
+        goto CHECK_ALU_SRA;
+    else
+        goto CHECK_START;
+    endif
+
+state CHECK_ALU_SRA:
+    if (reset_dbg == 1'b1) then
+        goto WAIT_RESET_RELEASE;
+    elseif (PC == 32'h00000048 && ALUResult == 32'hFFFFFFFF) then
+        goto CHECK_BRANCH_TAKEN;
+    elseif (PC == 32'h00000048 && ALUResult != 32'hFFFFFFFF) then
+        trigger;
+    else
+        goto CHECK_ALU_SRA;
+    endif
+
+state CHECK_BRANCH_TAKEN:
+    if (reset_dbg == 1'b1) then
+        goto WAIT_RESET_RELEASE;
+    elseif (PC == 32'h0000005C) then
+        trigger;
+    elseif (PC == 32'h00000060 && Inst == 32'h0062D263) then
+        goto CHECK_FINAL_DONE;
+    else
+        goto CHECK_BRANCH_TAKEN;
+    endif
+
+state CHECK_FINAL_DONE:
+    if (reset_dbg == 1'b1) then
+        goto WAIT_RESET_RELEASE;
+    elseif (PC == 32'h0000009C || PC == 32'h000000A4) then
+        trigger;
+    elseif (PC == 32'h000000A8 && Inst == 32'h0000006F) then
+        trigger;
+    else
+        goto CHECK_FINAL_DONE;
+    endif

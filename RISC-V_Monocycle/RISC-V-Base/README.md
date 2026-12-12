@@ -75,11 +75,13 @@ Instruction Fetch -> Decode -> Execute -> Memory Access -> Write Back
 
 ```text
 RISC-V-Base/
+│
 ├── Program/
 │   ├── Div9_LM.txt       # Multiple-of-9 program (assembly)
 │   ├── Div9_LM.mem       # Multiple-of-9 program (memory image)
 │   ├── Test.txt          # ISA test (assembly + expected results)
 │   └── test.mem          # ISA test (memory image)
+│
 ├── src/
 │   ├── RISC_V.v          # Top level
 │   ├── Control_Unit.v
@@ -91,7 +93,6 @@ RISC-V-Base/
 │   ├── Extend.v
 │   ├── InstMem.v
 │   ├── Data_Memory.v
-│   ├── Cache_Memory.v    # WIP
 │   ├── LoadUnit.v
 │   ├── SaveUnit.v
 │   ├── MUX32.v
@@ -99,11 +100,14 @@ RISC-V-Base/
 │   ├── FFD32.v
 │   ├── SUM4.v
 │   └── SUMA.v
+│
 ├── TB/
 │   ├── ALU_tb.v          # ALU unit test
 │   ├── Extend_tb.v       # Immediate generator unit test
 │   └── RISC_V_tb.v       # Top-level test
-├── RISC_V.xdc            # Constraints for Arty Z7-20
+├── XDC
+│   ├── RISC_V_ArtyZ7.xdc    # Constraints for Arty Z7-20
+│   └── RISC_V_KC705.xdc
 └── README.md
 ```
 
@@ -150,7 +154,7 @@ Convention for this project: write every test **in assembly**, simulate it, and 
 
 ## FPGA Implementation
 
-`RISC_V.xdc` contains the pin and clock constraints for the **Arty Z7-20**.
+The folder XDC contains the pin and clock constraints for the **Arty Z7-20** and **KC705 Evaluation Kit**.
 
 1. RTL elaboration
 2. Synthesis
